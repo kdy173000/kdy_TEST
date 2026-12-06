@@ -1,7 +1,7 @@
 @import url('../shared/portal.css?v=typography156');
 @import url('../shared/inventory.css?v=typography156');
 @import url('../shared/materials.css?v=typography156');
-@import url('../shared/catalog-layout.css?v=catalog-chat159');
+@import url('../shared/catalog-layout.css?v=compact-list161');
 .bom-header-actions{display:flex;align-items:center;gap:8px}
 .bom-header-actions #toggleBomEdit{border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-weight:600}
 .bom-header-actions #toggleBomEdit[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}

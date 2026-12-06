@@ -18,7 +18,7 @@
     const items=filtered();
     if(!items.some(m=>m.id===selected)){selected=items[0]?.id||'';historyVersion='';}
     $('stockCount').textContent=items.length+'종';
-    $('purchaseMaterials').innerHTML=items.map(m=>`<button type="button" class="product ${m.id===selected?'active':''}" aria-pressed="${m.id===selected}" data-select="${esc(m.id)}"><strong>${esc(m.name)}</strong><span>${esc(m.id)} · ${esc(['전면 라벨','후면 라벨'].includes(m.slot)?'라벨':m.slot)}${m.archived?' · 단종':''}</span></button>`).join('')||'<p class="empty">검색 결과가 없습니다.</p>';
+    $('purchaseMaterials').innerHTML=items.map(m=>`<button type="button" class="product ${m.id===selected?'active':''}" aria-pressed="${m.id===selected}" data-select="${esc(m.id)}"><strong>${esc(m.name)}${m.archived?' · 단종':''}</strong></button>`).join('')||'<p class="empty">검색 결과가 없습니다.</p>';
     $('stockContent').hidden=!selected;$('stockEmpty').hidden=!!selected;
     if(selected)detail(selected);
     const orders=FB.data.orders.filter(o=>o.mid===selected&&FB.orderIsPending(o));

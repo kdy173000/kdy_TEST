@@ -7,7 +7,7 @@
   function render(){UI.applyAccess();categories();const q=$('search').value.toLowerCase(),family=$('categoryFilter').value;
     const list=FB.data.products.filter(p=>!p.deleted&&(!p.archived||$('inventoryArchived').checked)&&(family===''||p.category===family)&&(p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)));
     if(!list.some(p=>p.id===selectedId)){selectedId=list[0]?.id||'';historyVersion='';}const p=selected();
-    $('materialCount').textContent=list.length+'종';$('products').innerHTML=list.map(p=>`<button type="button" class="product ${p.id===selectedId?'active':''}" aria-pressed="${p.id===selectedId}" data-material="${esc(p.id)}"><strong>${esc(p.name)}</strong><span>${esc(p.id)} · ${p.sample?'샘플':'본품'} · ${esc(p.category)}${p.archived?' · 단종':''}</span></button>`).join('')||'<p class="empty">검색 결과가 없습니다.</p>';
+    $('materialCount').textContent=list.length+'종';$('products').innerHTML=list.map(p=>`<button type="button" class="product ${p.id===selectedId?'active':''}" aria-pressed="${p.id===selectedId}" data-material="${esc(p.id)}"><strong>${esc(p.name)}${p.archived?' · 단종':''}</strong></button>`).join('')||'<p class="empty">검색 결과가 없습니다.</p>';
     $('inventoryContent').hidden=!p;$('inventoryEmpty').hidden=!!p;if(!p)return;
     $('materialKind').textContent=p.sample?'샘플':'본품';$('productName').textContent=p.name;$('productCode').textContent=p.id+(p.archived?' · 단종':'');$('total').textContent=fmt(p.finished)+'개';const visible=p.versions.filter(v=>!v.deleted&&(!$('hideStoppedVersions').checked||v.state==='사용'));
     $('visibleVersionCount').textContent='총 '+visible.length+'개 버전';
