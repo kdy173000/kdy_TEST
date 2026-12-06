@@ -6,20 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>파이어볼 · 내부 일정 관리</title>
 
-<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css?v=typography156" />
 
-<link rel="stylesheet" href="style.css?v=round15-140">
+<link rel="stylesheet" href="style.css?v=typography156">
 
-<script defer src="script.js?v=digital-clock144"></script>
-<link rel="stylesheet" href="../../shared/portal-nav.css?v=hidden-scroll155">
-<script defer src="../../shared/order-access.js?v=order-role147"></script><script defer src="../../shared/portal-nav.js?v=sidebar151"></script>
-<link rel="stylesheet" href="../../shared/searchable-select.css?v=round-panels139"><script defer src="../../shared/searchable-select.js?v=search-all93"></script><link rel="stylesheet" href="../../shared/ai-chat-preview.css?v=portal-compact136"><script defer src="../../shared/ai-chat-preview.js?v=ai-layout114"></script></head>
+<script defer src="script.js?v=global-chat157"></script>
+<link rel="stylesheet" href="../../shared/portal-nav.css?v=typography156">
+<script defer src="../../shared/order-access.js?v=order-role147"></script><script defer src="../../shared/portal-nav.js?v=global-chat157"></script>
+<link rel="stylesheet" href="../../shared/searchable-select.css?v=typography156"><script defer src="../../shared/searchable-select.js?v=search-all93"></script><link rel="stylesheet" href="../../shared/portal-chat.css?v=global-chat157"><script defer src="../../shared/portal-chat.js?v=global-chat157"></script></head>
 <body>
 
 <header class="portal-header"><a class="portal-brand" href="../index.html"><img class="portal-logo" src="../../shared/assets/fireball-logo.png" alt="FIREBALL" width="209" height="38"><span>내부 일정 관리</span></a><div class="portal-header-actions"><button class="portal-header-button" onclick="openProfile()">내 프로필</button></div></header>
-<button class="chat-float-btn" id="chatToggleBtn" onclick="toggleChat()" title="채팅">
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-</button>
+
 
 <main class="schedule-page">
 <div class="schedule-heading"><div><p class="eyebrow">사내 운영 · 일정</p><h1>내부 일정 관리</h1><p class="page-desc">직원 일정을 한곳에서 확인하고 등록하세요.</p></div><button type="button" class="add-btn" onclick="openModal()">＋ 일정 추가</button></div>
@@ -49,50 +47,9 @@
   </div>
 </div>
 
-<div class="chat-popup" id="chatPopup">
-  <div class="chat-header">
-    <span class="chat-header-title">사내 채팅</span>
-    <button class="chat-hbtn" onclick="toggleChat()">✕</button>
-  </div>
-  <div class="chat-rooms-view" id="chatRoomsView">
-    <div class="room-list-body" id="roomListBody"></div>
-    <div class="room-list-footer">
-      <button class="room-footer-btn" onclick="openNewRoomModal('dm')">1:1 대화</button>
-      <button class="room-footer-btn" onclick="openNewRoomModal('group')">단체 대화</button>
-    </div>
-  </div>
-  <div class="chat-room-view" id="chatRoomView" style="display:none">
-    <div class="chat-room-header">
-      <button class="chat-back-btn" onclick="showRoomList()">‹</button>
-      <span class="chat-room-title" id="chatRoomTitle"></span>
-    </div>
-    <div class="chat-msgs" id="chatMsgBody"></div>
-    <div class="chat-input-row">
-      <input class="chat-input" id="chatInput" placeholder="메시지 입력…"
-        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}">
-      <button class="chat-send-btn" onclick="sendMsg()">전송</button>
-    </div>
-  </div>
-</div>
 
-<div class="nr-overlay" id="newRoomModal" hidden onclick="if(event.target===this)closeNewRoomModal()">
-  <div class="nr-box">
-    <input type="hidden" id="nrType">
-    <div class="nr-title" id="nrTitle">채팅방 만들기</div>
-    <div class="nr-field" id="nrNameField">
-      <div class="nr-label">방 이름</div>
-      <input class="nr-input" id="nrRoomName" placeholder="예: 디자인팀 회의방">
-    </div>
-    <div class="nr-field">
-      <div class="nr-label">참여자 선택</div>
-      <div class="nr-users" id="nrUsers"></div>
-    </div>
-    <div class="nr-actions">
-      <button class="nr-btn" onclick="createRoom()">만들기</button>
-      <button class="nr-btn sec" onclick="closeNewRoomModal()">취소</button>
-    </div>
-  </div>
-</div>
+
+
 
 <div class="pf-overlay" role="dialog" aria-modal="true" aria-labelledby="profileTitle" id="profileModal" hidden onclick="if(event.target===this)closeProfile()">
   <div class="pf-box">

@@ -1,4 +1,4 @@
-@import url('portal-usability.css?v=receipt-purchasing149');
+@import url('portal-usability.css?v=typography156');
 html{min-height:100%;overflow-y:auto}
 .portal-with-nav{--header-height:48px;--sidebar-width:176px;min-height:100vh;overflow:visible}
 .portal-with-nav .portal-header{height:var(--header-height);min-height:var(--header-height);display:flex;gap:12px;padding:0 20px;z-index:1600}
@@ -9,6 +9,7 @@ html{min-height:100%;overflow-y:auto}
 .portal-with-nav .app-side-nav{position:fixed;top:var(--header-height);left:0;bottom:0;width:var(--sidebar-width);height:auto;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;background:var(--bg2,#fff);border:0;border-right:1px solid var(--border);border-radius:0;padding:12px 8px;display:block;transform:none;z-index:1500}
 .portal-with-nav .app-side-nav::-webkit-scrollbar{display:none;width:0;height:0}
 .sidebar-home{display:block;text-decoration:none;color:var(--text);font-size:12px;font-weight:600;padding:7px 9px;margin-bottom:6px}
+.sidebar-home.active{color:var(--accent);font-weight:600}
 .category-button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:7px 9px;font:inherit;font-size:12px;line-height:1.5;font-weight:600;color:var(--text);cursor:pointer;border-radius:6px}
 .category-button:hover{background:var(--hover)}
 .category-button.current-category{color:var(--accent)}

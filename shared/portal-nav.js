@@ -152,7 +152,8 @@
       } else current.panel.append(node);
     } else node.remove();
   }
-  const homeGroup = groups.find(group => group.panel.querySelector('.active')) ||
+  const onHome = location.pathname === new URL(to('main/index.html')).pathname;
+  const homeGroup = onHome ? null : groups.find(group => group.panel.querySelector('.active')) ||
     groups.find(group => group.button.textContent === (location.pathname === new URL(to('suppliers/index.html')).pathname ? '제품 관리' : '사내 운영 관리')) || groups[0];
   function showGroup(selected) {
     groups.forEach(group => {
@@ -198,7 +199,9 @@
   subnav.remove();
   const home=document.createElement('a');
   home.className='sidebar-home';home.href=to('main/index.html');home.textContent='홈';
+  if (onHome) { home.classList.add('active'); home.setAttribute('aria-current','page'); }
   nav.prepend(home);
+  const brand=document.querySelector('.portal-brand');if(brand)brand.href=to('main/index.html');
   const tools=document.createElement('div');tools.className='sidebar-tools';
   const backup=document.createElement('button');backup.type='button';backup.textContent='브라우저 데이터 백업';
   backup.addEventListener('click',()=>{

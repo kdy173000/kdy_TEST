@@ -1,14 +1,14 @@
 .notice-page{width:100%;min-width:0;margin:0 auto;padding:35px var(--page-gutter) 60px}
 .notice-page .notice-heading{margin-bottom:26px;align-items:flex-start}
-.notice-eyebrow{font-size:13px;color:var(--text2);margin:0 0 5px}
+.notice-eyebrow{font-size:12px;color:var(--text2);margin:0 0 5px}
 .notice-heading .page-h1{margin:0}
-.notice-heading .page-desc{margin:12px 0 0;font-size:13px;line-height:1.6}
+.notice-heading .page-desc{margin:12px 0 0;font-size:12px;line-height:1.6}
 .notice-heading .page-desc{margin-bottom:0}
 .notice-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--panel-radius,3px);padding:8px 28px}
-.notice-panel .home-notice-row{padding:24px 0}
-.notice-panel .row-title{font-size:15px}
-.notice-panel .row-sum{display:block;font-size:var(--body-font-size,13px);line-height:1.8;margin-top:8px}
-@media(max-width:600px){.notice-panel{padding:4px 18px}.notice-panel .home-notice-row{padding:20px 0}.notice-panel .row-title{font-size:16px}}
+.notice-panel .home-notice-row{padding:12px 0}
+.notice-panel .row-title{font-size:13px}
+.notice-panel .row-sum{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:3.2em;font-size:var(--body-font-size,13px);line-height:1.6;margin-top:4px}
+@media(max-width:600px){.notice-panel{padding:4px 18px}.notice-panel .home-notice-row{padding:12px 0}.notice-panel .row-title{font-size:12px}}
 
 
 @media(max-width:1000px){.notice-page{padding-top:25px}}
