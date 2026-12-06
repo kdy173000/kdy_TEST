@@ -15,6 +15,8 @@
     const groups = [
       ['사내 운영 관리', [['공지사항','main/notices/index.html'],['조직도','main/index.html#org'],['내부 일정 관리','main/leave/index.html']]],
       ['제품 관리', [['자재','inventory/index.html','재고조회'],['부자재','procurement/index.html','재고관리자'],['발주 관리','orders/index.html','발주팀'],['원료',null,'원료관리'],['제품 신고',null,'제품 신고 관리']]],
+      ['고객 관리', [['고객 목록','customers/index.html']]],
+      ['업무 자료', [['신입 직원 교육','training/index.html'],['명함 관리','business-cards/index.html']]],
       ['출고팀', [['출고 폼','shipping/forms/index.html','출고팀']]],
       ['디자인팀', [['디자인 업무분배',null],['회의록',null]]],
       ['개인 업무관리', [['김다영',null],['최혜선',null],['송나겸',null]]]
@@ -153,30 +155,21 @@
   const homeGroup = groups.find(group => group.panel.querySelector('.active')) ||
     groups.find(group => group.button.textContent === (location.pathname === new URL(to('suppliers/index.html')).pathname ? '제품 관리' : '사내 운영 관리')) || groups[0];
   function showGroup(selected) {
-    const previewing = selected !== homeGroup;
-    subnav.classList.toggle('is-preview', previewing);
-    subnav.setAttribute('aria-label', previewing ? selected.button.textContent + ' 서브 메뉴 미리 보기' : '현재 페이지 서브 메뉴');
     groups.forEach(group => {
       const visible = group === selected;
       group.panel.hidden = !visible;
       group.button.setAttribute('aria-expanded', String(visible));
-      group.button.classList.toggle('preview-category', visible);
       group.button.classList.toggle('current-category', group === homeGroup);
     });
   }
   const restore = () => showGroup(homeGroup);
-  const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
   groups.forEach(group => {
-    group.button.addEventListener('pointerenter', () => { if (hover.matches) showGroup(group); });
-    group.button.addEventListener('focus', () => showGroup(group));
-    group.button.addEventListener('click', () => showGroup(group));
+    group.button.addEventListener('click', () => {
+      if (group.button.getAttribute('aria-expanded') === 'true') {
+        group.panel.hidden = true; group.button.setAttribute('aria-expanded','false');
+      } else showGroup(group);
+    });
   });
-  header.insertBefore(nav, actions);
-  header.append(subnav);
-  header.addEventListener('pointerleave', restore);
-  header.addEventListener('focusout', event => { if (!header.contains(event.relatedTarget)) restore(); });
-  document.addEventListener('click', event => { if (!header.contains(event.target)) restore(); });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') restore(); });
   if (!Array.from(actions.children).some(item => item.textContent.includes('내 프로필'))) {
     const profile = document.createElement('a');
     profile.className = 'portal-header-button';
@@ -197,6 +190,29 @@
   }
   restore();
   setupFavorites();
+  nav.setAttribute('aria-label','전체 업무 메뉴');
+  for (const group of groups) {
+    nav.append(group.button,group.panel);
+    group.panel.setAttribute('aria-label',group.button.textContent+' 하위 메뉴');
+  }
+  subnav.remove();
+  const home=document.createElement('a');
+  home.className='sidebar-home';home.href=to('main/index.html');home.textContent='홈';
+  nav.prepend(home);
+  const tools=document.createElement('div');tools.className='sidebar-tools';
+  const backup=document.createElement('button');backup.type='button';backup.textContent='브라우저 데이터 백업';
+  backup.addEventListener('click',()=>{
+    try {
+      const data={format:'fireball-browser-backup',version:1,createdAt:new Date().toISOString(),storage:{}};
+      for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);data.storage[key]=localStorage.getItem(key);}
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download='fireball-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch{alert('백업 파일을 만들지 못했습니다. 브라우저 저장소 설정을 확인해주세요.');}
+  });
+  tools.append(backup);nav.append(tools);
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='portal-nav-toggle';toggle.textContent='메뉴';toggle.setAttribute('aria-controls',nav.id);toggle.setAttribute('aria-expanded','false');
+  toggle.addEventListener('click',()=>{const open=document.body.classList.toggle('portal-menu-open');toggle.setAttribute('aria-expanded',String(open));});
+  actions.prepend(toggle);
   function setupFavorites() {
     const style=document.createElement('link');
     style.rel='stylesheet';style.href=to('shared/portal-favorites.css?v=title-favorites138');document.head.append(style);
@@ -214,8 +230,6 @@
     favoriteButton.setAttribute('aria-controls',favoritePanel.id);favoriteButton.setAttribute('aria-expanded','false');
     const favoriteGroup={button:favoriteButton,panel:favoritePanel};groups.push(favoriteGroup);
     nav.append(favoriteButton);subnav.append(favoritePanel);
-    favoriteButton.addEventListener('pointerenter',()=>{if(hover.matches)showGroup(favoriteGroup);});
-    favoriteButton.addEventListener('focus',()=>showGroup(favoriteGroup));
     favoriteButton.addEventListener('click',()=>showGroup(favoriteGroup));
     function drawStar(button,on){
       button.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 17.34l-5.62 2.96 1.07-6.27L2.9 9.6l6.3-.9Z" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
@@ -253,3 +267,4 @@
     render();
   }
 })();
+
