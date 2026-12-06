@@ -1,0 +1,1 @@
+.request-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}.request-empty{min-height:160px}.request-empty h2{font-size:15px;font-weight:500}.request-empty p{font-size:12px;color:var(--text2);margin:8px 0;line-height:1.7}
