@@ -15,8 +15,8 @@
     const groups = [
       ['사내 운영 관리', [['공지사항','main/notices/index.html'],['조직도','main/index.html#org'],['내부 일정 관리','main/leave/index.html']]],
       ['제품 관리', [['자재','inventory/index.html','재고조회'],['부자재','procurement/index.html','재고관리자'],['발주 관리','orders/index.html','발주팀'],['원료',null,'원료관리'],['제품 신고',null,'제품 신고 관리']]],
-      ['고객·거래처 관리', [['B2C 고객 관리','customers/index.html'],['B2B 고객 관리','customers-b2b/index.html'],['발주 거래처 관리','suppliers/index.html']]],
-      ['업무 자료', [['명함 관리','business-cards/index.html']]],
+      ['고객·거래처 관리', [['B2C 고객 관리','customers/index.html'],['B2B 고객 관리','customers-b2b/index.html'],['발주 거래처 관리','suppliers/index.html'],['명함 관리','business-cards/index.html']]],
+      ['업무 자료', []],
       ['출고팀', [['출고 폼','shipping/forms/index.html','출고팀'],['CS 매뉴얼','shipping/cs-manual/index.html']]],
       ['디자인팀', [['디자인 업무분배',null],['회의록',null]]],
       ['개인 업무관리', [['김다영',null],['최혜선',null],['송나겸',null]]]
