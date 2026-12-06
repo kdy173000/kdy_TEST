@@ -15,16 +15,16 @@
     const groups = [
       ['사내 운영 관리', [['공지사항','main/notices/index.html'],['조직도','main/index.html#org'],['내부 일정 관리','main/leave/index.html']]],
       ['제품 관리', [['자재','inventory/index.html','재고조회'],['부자재','procurement/index.html','재고관리자'],['발주 관리','orders/index.html','발주팀'],['원료',null,'원료관리'],['제품 신고',null,'제품 신고 관리']]],
-      ['고객 관리', [['고객 목록','customers/index.html']]],
+      ['고객·거래처 관리', [['B2C 고객 관리','customers/index.html'],['B2B 고객 관리','customers-b2b/index.html'],['발주 거래처 관리','suppliers/index.html']]],
       ['업무 자료', [['명함 관리','business-cards/index.html']]],
-      ['출고팀', [['출고 폼','shipping/forms/index.html','출고팀']]],
+      ['출고팀', [['출고 폼','shipping/forms/index.html','출고팀'],['CS 매뉴얼','shipping/cs-manual/index.html']]],
       ['디자인팀', [['디자인 업무분배',null],['회의록',null]]],
       ['개인 업무관리', [['김다영',null],['최혜선',null],['송나겸',null]]]
     ];
     for (const [name, items] of groups) {
       const title = document.createElement('div'); title.className = 'sb-group-label'; title.textContent = name; nav.append(title);
       for (const [label, path, perm] of items) {
-        const custom = !['orders/index.html','shipping/forms/index.html'].includes(path) && perm && (links[perm] || (perm === '재고관리자' && links['입출고관리']));
+        const custom = !['orders/index.html','suppliers/index.html','shipping/forms/index.html'].includes(path) && perm && (links[perm] || (perm === '재고관리자' && links['입출고관리']));
         const permitted = path === 'shipping/forms/index.html' ? !!user?.id && (user.role === 'admin' || (user.perms || []).includes('출고팀')) : path === 'orders/index.html' ? !!window.OrderAccess?.canManageOrders() : (!perm || (perm === '재고조회' && (user.perms || []).some(p=>['발주팀','재고관리팀','재고관리자'].includes(p))) || user.role === 'manager' || user.role === 'admin' || ((user.perms || []).includes(perm) || (perm === '재고관리자' && (user.perms || []).some(p => ['발주팀','재고관리팀','입출고관리','입출고 관리자'].includes(p)))));
         let url = path && to(path);
         if (custom) { try { const parsed = new URL(custom); if (['http:','https:'].includes(parsed.protocol)) url = parsed.href; } catch {} }
@@ -206,7 +206,7 @@
     '회사 안내':'M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M10 21v-3h4v3',
     '사내 운영 관리':'m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5',
     '제품 관리':'m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 5 9-5M12 12v9',
-    '고객 관리':'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-7a4 4 0 0 1 0 8m5 9v-2a4 4 0 0 0-3-4',
+    '고객·거래처 관리':'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-7a4 4 0 0 1 0 8m5 9v-2a4 4 0 0 0-3-4',
     '업무 자료':'M6 3h9l4 4v14H6V3Zm8 0v5h5M9 12h7m-7 4h7',
     '출고팀':'M3 6h11v12H3V6Zm11 4h4l3 4v4h-7M7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
     '디자인팀':'M4 17 16 5l3 3L7 20H4v-3Zm10-10 3 3M18 3l3 3',
@@ -287,5 +287,6 @@
     render();
   }
 })();
+
 
 
