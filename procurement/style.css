@@ -1,7 +1,7 @@
 @import url('../shared/portal.css?v=typography156');
 @import url('../shared/inventory.css?v=typography156');
 @import url('../shared/materials.css?v=typography156');
-@import url('../shared/item-overview.css?v=typography156');
+@import url('../shared/catalog-layout.css?v=catalog-chat159');
 
 .workspace{margin-bottom:24px}
 .workspace>aside{display:flex;flex-direction:column;min-height:0}
@@ -48,4 +48,5 @@
 .heading{align-items:flex-start;gap:24px}
 .heading>.workflow-guide{width:390px;max-width:100%;margin:0;flex-shrink:0}
 @media(max-width:700px){.heading>.workflow-guide{width:100%;margin-top:16px}}
+
 

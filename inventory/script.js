@@ -3,7 +3,7 @@
 (()=>{
   const {$,esc,fmt}=UI;let selectedId=FB.data.products.find(p=>!p.deleted)?.id||'',historyVersion='';
   const selected=()=>FB.data.products.find(p=>p.id===selectedId);
-  function categories(){const value=$('categoryFilter').value;$('categoryFilter').innerHTML=UI.options([['','전체 포장 유형'],...FB.data.productCategories.map(f=>[f,f])],value);}
+  function categories(){const value=$('categoryFilter').value;$('categoryFilter').innerHTML=UI.options([['','전체 브랜드'],...FB.data.productCategories.map(f=>[f,f])],value);}
   function render(){UI.applyAccess();categories();const q=$('search').value.toLowerCase(),family=$('categoryFilter').value;
     const list=FB.data.products.filter(p=>!p.deleted&&(!p.archived||$('inventoryArchived').checked)&&(family===''||p.category===family)&&(p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)));
     if(!list.some(p=>p.id===selectedId)){selectedId=list[0]?.id||'';historyVersion='';}const p=selected();
@@ -75,6 +75,7 @@
   $('productionHistory').onclick=e=>{const b=e.target.closest('[data-cancel]');if(!b)return;if(!UI.allowWrite())return;if(!confirm('이 생산을 취소할까요? 완제품 재고를 되돌리고 사용한 부자재를 복원합니다.'))return;try{FB.cancelProduction(b.dataset.cancel);UI.toast('생산을 취소하고 재고를 복원했습니다.');}catch(err){$('productionError').textContent=err.message;}};
   window.addEventListener('fb-data',()=>{render();history();if($('productionDialog').open)BOMView.render();});render();history();
 })();
+
 
 
 

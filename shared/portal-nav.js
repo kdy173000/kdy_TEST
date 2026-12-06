@@ -16,7 +16,7 @@
       ['사내 운영 관리', [['공지사항','main/notices/index.html'],['조직도','main/index.html#org'],['내부 일정 관리','main/leave/index.html']]],
       ['제품 관리', [['자재','inventory/index.html','재고조회'],['부자재','procurement/index.html','재고관리자'],['발주 관리','orders/index.html','발주팀'],['원료',null,'원료관리'],['제품 신고',null,'제품 신고 관리']]],
       ['고객 관리', [['고객 목록','customers/index.html']]],
-      ['업무 자료', [['신입 직원 교육','training/index.html'],['명함 관리','business-cards/index.html']]],
+      ['업무 자료', [['명함 관리','business-cards/index.html']]],
       ['출고팀', [['출고 폼','shipping/forms/index.html','출고팀']]],
       ['디자인팀', [['디자인 업무분배',null],['회의록',null]]],
       ['개인 업무관리', [['김다영',null],['최혜선',null],['송나겸',null]]]
@@ -90,7 +90,8 @@
   const companyTitle = document.createElement('div');
   companyTitle.className = 'sb-group-label';
   companyTitle.textContent = '회사 안내';
-  const companyItems = ['파이어볼 회사소개','파이어볼 기본예절'].map(label => {
+  const companyItems = ['파이어볼 회사소개','파이어볼 기본예절','신입 직원 교육'].map(label => {
+    if(label==='신입 직원 교육'){const item=document.createElement('a');item.className='sb-item';item.textContent=label;item.href=to('training/index.html');return item;}
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'sb-item';

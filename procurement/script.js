@@ -1,7 +1,7 @@
 /* procurement.js */
 'use strict';
 (()=>{
-  const {$,esc,fmt}=UI;let category='',target='',selected=new URLSearchParams(location.search).get('material')||'cap';
+  const {$,esc,fmt}=UI;let category='',target='',historyVersion='',selected=new URLSearchParams(location.search).get('material')||'cap';
   const material=id=>FB.data.materials.find(m=>m.id===id);
   function receiptMemo(t,order){
     if(!order)return t.note||'';
@@ -16,9 +16,9 @@
   function filtered(){const q=$('purchaseSearch').value.toLowerCase();return FB.data.materials.filter(m=>!m.deleted&&(!m.archived||$('purchaseArchived').checked)&&(!category||(category==='라벨'?['전면 라벨','후면 라벨'].includes(m.slot):m.slot===category))&&(m.name.toLowerCase().includes(q)||m.id.toLowerCase().includes(q)));}
   function render(){
     const items=filtered();
-    if(!items.some(m=>m.id===selected))selected=items[0]?.id||'';
+    if(!items.some(m=>m.id===selected)){selected=items[0]?.id||'';historyVersion='';}
     $('stockCount').textContent=items.length+'종';
-    $('purchaseMaterials').innerHTML=items.map(m=>`<div class="product-list-row"><button class="product ${m.id===selected?'active':''}" aria-pressed="${m.id===selected}" data-select="${esc(m.id)}">${Photos.markup('material',m.id,m.name,'list')}<strong>${esc(m.name)}</strong><span>${esc(['전면 라벨','후면 라벨'].includes(m.slot)?'라벨':m.slot)} · ${esc(m.id)}${m.archived?' · 단종':''}</span></button><div class="catalog-list-actions"><button type="button" class="product-info-edit management-button" data-edit-material="${esc(m.id)}" aria-label="${esc(m.name)} 정보 수정" ${FB.canAdmin()?'':'disabled title="발주팀 권한이 필요합니다."'}>정보 수정</button><button type="button" class="product-info-delete" data-delete-material="${esc(m.id)}" aria-label="${esc(m.name)} 삭제" ${FB.canAdmin()?'':'disabled title="발주팀 권한이 필요합니다."'}>삭제</button></div></div>`).join('')||'<p class="empty">검색 결과가 없습니다.</p>';
+    $('purchaseMaterials').innerHTML=items.map(m=>`<button type="button" class="product ${m.id===selected?'active':''}" aria-pressed="${m.id===selected}" data-select="${esc(m.id)}"><strong>${esc(m.name)}</strong><span>${esc(m.id)} · ${esc(['전면 라벨','후면 라벨'].includes(m.slot)?'라벨':m.slot)}${m.archived?' · 단종':''}</span></button>`).join('')||'<p class="empty">검색 결과가 없습니다.</p>';
     $('stockContent').hidden=!selected;$('stockEmpty').hidden=!!selected;
     if(selected)detail(selected);
     const orders=FB.data.orders.filter(o=>o.mid===selected&&FB.orderIsPending(o));
@@ -44,18 +44,32 @@
   }
   function detail(id){const m=material(id);
     const pending=()=>FB.data.orders.filter(o=>o.mid===id&&FB.orderIsPending(o)).length;
-    $('materialPhoto').innerHTML=Photos.markup('material',m.id,m.name,'summary');Photos.refresh();
+    $('editSelectedMaterial').disabled=!FB.canAdmin();$('deleteSelectedMaterial').disabled=!FB.canAdmin();
     $('stockTitle').textContent=m.name;$('stockKind').textContent=m.slot;$('stockCode').textContent=m.id+(m.archived?' · 단종':'');
     $('stockTotal').textContent=fmt(UI.quantity(m))+'개';$('stockAvailable').textContent=fmt(UI.quantity(m,true))+'개';$('stockPending').textContent=fmt(pending())+'건';
     $('stockMemo').textContent=m.memo||'발주 입고와 생산 사용 내역이 같은 재고에 반영됩니다.';
-    $('stockVersions').innerHTML=UI.versionCards('material',m,{hideStopped:$('hideStoppedVersions').checked});
-    $('stockHistory').innerHTML=FB.data.transactions.map((t,index)=>({t,index})).filter(r=>{const t=r.t,type=$('historyType').value,q=$('historySearch').value.trim().toLowerCase();return t.mid===id&&(!type||(type==='입고'?['입고','불량 입고'].includes(t.type):type==='생산'?!!t.production:UI.minus(t.type)&&!t.production))&&[t.vid,t.person,t.note,t.date,transactionSupplier(t)].join(' ').toLowerCase().includes(q);}).reverse().map(({t,index})=>{
+    const versions=m.versions.filter(v=>!v.deleted&&(!$('hideStoppedVersions').checked||v.state==='사용'));
+    $('visibleVersionCount').textContent='총 '+versions.length+'개 버전';
+    $('stockVersions').innerHTML=versions.map(v=>`<tr><th scope="row">${esc(v.id)}</th><td><span class="state ${FB.versionStatus(v)==='중단'?'blocked':''}">${esc(FB.versionStatus(v))}</span></td><td class="num inventory-version-qty">${fmt(v.qty)}<small> 개</small></td><td><div class="inventory-workflow">${UI.materialVersionActions(m,v)}<button type="button" class="version-history-button" data-version-history="${esc(v.id)}" aria-label="${esc(v.id)} 입출고 내역">내역</button></div></td><td>${UI.versionActions('material',m.id,v.id)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">표시할 버전이 없습니다.</td></tr>';
+    const versionIds=[...new Set([...m.versions.map(v=>v.id),...FB.data.transactions.filter(t=>t.mid===id).map(t=>t.vid)])].filter(Boolean);
+    if(historyVersion&&!versionIds.includes(historyVersion))historyVersion='';
+    $('historyVersion').innerHTML=UI.options([['','전체 버전'],...versionIds.map(v=>[v,v])],historyVersion);
+    $('historyContext').textContent=m.name+' · '+(historyVersion||'전체 버전')+'의 입출고 내역';
+    $('stockHistory').innerHTML=FB.data.transactions.map((t,index)=>({t,index})).filter(r=>{const t=r.t,type=$('historyType').value,q=$('historySearch').value.trim().toLowerCase();return t.mid===id&&(!historyVersion||t.vid===historyVersion)&&(!type||(type==='입고'?['입고','불량 입고'].includes(t.type):type==='생산'?!!t.production:UI.minus(t.type)&&!t.production))&&[t.vid,t.person,t.note,t.date,transactionSupplier(t)].join(' ').toLowerCase().includes(q);}).reverse().map(({t,index})=>{
 const editable=!t.production&&!t.pid&&['입고','불량 입고','출고','재고 조정'].includes(t.type);
 return `<tr><td>${esc(t.date)}</td><td>${esc(t.type)}</td><td>${esc(transactionSupplier(t))||'—'}</td><td>${esc(t.vid)}</td><td class="num">${UI.minus(t.type)?'−':'＋'}${fmt(t.qty)}</td><td>${esc(t.person)}</td><td>${esc(t.note)}</td><td>${editable?`<div class="history-actions"><button data-edit-transaction="${index}" ${FB.canAdmin()?'':'disabled title="발주팀 권한이 필요합니다."'}>수정</button><button class="delete-button" data-delete-transaction="${index}" ${FB.canAdmin()?'':'disabled title="발주팀 권한이 필요합니다."'}>삭제</button></div>`:`<small>${t.production?'생산 내역에서 관리':'조회 전용'}</small>`}</td></tr>`;
 }).join('')||'<tr><td colspan="8" class="empty">조건에 맞는 내역이 없습니다.</td></tr>';}
   $('purchaseCategory').innerHTML=UI.options([['','전체 구성품'],...['캡','용기','스웨이드','어플리케이터','라벨','속지','케이스'].map(s=>[s,s])],'');
   $('purchaseCategory').onchange=()=>{category=$('purchaseCategory').value;render();};$('purchaseSearch').oninput=render;$('purchaseArchived').onchange=render;
-  $('purchaseMaterials').onclick=e=>{const remove=e.target.closest('[data-delete-material]');if(remove){if(!remove.disabled)CatalogEditor.remove(remove.dataset.deleteMaterial);return;}const edit=e.target.closest('[data-edit-material]');if(edit){if(!UI.allowWrite())return;selected=edit.dataset.editMaterial;render();CatalogEditor.open(selected);return;}const b=e.target.closest('[data-select]');if(b){selected=b.dataset.select;render();}};
+  $('purchaseMaterials').onclick=e=>{const b=e.target.closest('[data-select]');if(b){selected=b.dataset.select;historyVersion='';$('historyType').value='';$('historySearch').value='';$('productMore').open=false;render();}};
+  $('editSelectedMaterial').onclick=()=>{if(UI.allowWrite())CatalogEditor.open(selected);};
+  $('deleteSelectedMaterial').onclick=()=>{if(!UI.allowWrite())return;$('productMore').open=false;CatalogEditor.remove(selected);};
+  const tabs=['versions','pending','history'];
+  function showTab(name){for(const tab of tabs){const active=tab===name;$(tab+'Panel').hidden=!active;$(tab+'Tab').setAttribute('aria-selected',String(active));$(tab+'Tab').tabIndex=active?0:-1;}}
+  tabs.forEach((tab,index)=>{$(tab+'Tab').onclick=()=>showTab(tab);$(tab+'Tab').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const i=e.key==='Home'?0:e.key==='End'?2:(index+(e.key==='ArrowRight'?1:2))%3;showTab(tabs[i]);$(tabs[i]+'Tab').focus();});});
+  $('historyVersion').onchange=()=>{historyVersion=$('historyVersion').value;if(selected)detail(selected);};
+  $('clearHistoryFilter').onclick=()=>{historyVersion='';$('historyType').value='';$('historySearch').value='';if(selected)detail(selected);};
+  $('stockVersions').addEventListener('click',e=>{const b=e.target.closest('[data-version-history]');if(!b)return;historyVersion=b.dataset.versionHistory;$('historyType').value='';$('historySearch').value='';detail(selected);showTab('history');$('historyTab').focus();});
   $('stockVersions').addEventListener('click',e=>{const b=e.target.closest('[data-material-workflow]');if(!b||b.disabled||!UI.allowWrite())return;const m=material(selected),v=m?.versions.find(v=>v.id===b.dataset.vid&&!v.deleted);if(!m||m.archived||!v||FB.versionStatus(v)==='중단')return;if(b.dataset.materialWorkflow==='order'&&window.OrderAccess?.canManageOrders())location.href='../orders/index.html?material='+encodeURIComponent(m.id)+'&version='+encodeURIComponent(v.id);else if(b.dataset.materialWorkflow==='adjust')openAdjustment(m.id,v.id);});
 
   $('closePurchase').onclick=()=>$('purchaseDialog').close();
@@ -104,5 +118,6 @@ return `<tr><td>${esc(t.date)}</td><td>${esc(t.type)}</td><td>${esc(transactionS
   UI.bindVersionAddition(()=>material(selected));
   window.addEventListener('fb-data',render);render();
 })();
+
 
 
