@@ -200,6 +200,22 @@
   const home=document.createElement('a');
   home.className='sidebar-home';home.href=to('main/index.html');home.textContent='홈';
   if (onHome) { home.classList.add('active'); home.setAttribute('aria-current','page'); }
+  const icons={
+    '홈':'M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9',
+    '회사 안내':'M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M10 21v-3h4v3',
+    '사내 운영 관리':'m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5',
+    '제품 관리':'m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 5 9-5M12 12v9',
+    '고객 관리':'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-7a4 4 0 0 1 0 8m5 9v-2a4 4 0 0 0-3-4',
+    '업무 자료':'M6 3h9l4 4v14H6V3Zm8 0v5h5M9 12h7m-7 4h7',
+    '출고팀':'M3 6h11v12H3V6Zm11 4h4l3 4v4h-7M7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+    '디자인팀':'M4 17 16 5l3 3L7 20H4v-3Zm10-10 3 3M18 3l3 3',
+    '개인 업무관리':'M8 4H5v17h14V4h-3M8 3h8v4H8V3Zm0 10 2 2 5-5',
+    '즐겨찾기':'m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z'
+  };
+  function navIcon(path,cls){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class',cls);svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const shape=document.createElementNS('http://www.w3.org/2000/svg','path');shape.setAttribute('d',path);svg.append(shape);return svg;}
+  for(const {button} of groups){button.prepend(navIcon(icons[button.textContent.trim()]||icons['업무 자료'],'nav-category-icon'));button.append(navIcon('m9 5 7 7-7 7','nav-category-chevron'));}
+  home.prepend(navIcon(icons['홈'],'nav-category-icon'));
+
   nav.prepend(home);
   const brand=document.querySelector('.portal-brand');if(brand)brand.href=to('main/index.html');
   const tools=document.createElement('div');tools.className='sidebar-tools';
@@ -270,4 +286,5 @@
     render();
   }
 })();
+
 
