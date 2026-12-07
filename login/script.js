@@ -17,7 +17,7 @@ async function doLogin() {
   if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(cfg?.url||'')||!/^sb_publishable_[\w-]+$/.test(cfg?.key||'')){
     err.textContent='공용 로그인 연결 설정이 필요합니다.';return;
   }
-  if(!/^\d{4,20}$/.test(id)){err.textContent='사번을 확인해 주세요.';return;}
+  if(!/^(?:\d{4,20}|fireballadmin)$/.test(id)){err.textContent='사번 또는 관리자 아이디를 확인해 주세요.';return;}
   pending=true;err.textContent='';
   try {
     const response=await fetch(cfg.url+'/auth/v1/token?grant_type=password',{
@@ -28,7 +28,7 @@ async function doLogin() {
     if(!response.ok){err.textContent=response.status>=500?'로그인 서비스에 일시적인 문제가 있습니다.':'사번 또는 비밀번호를 확인해 주세요.';return;}
     const data=await response.json();
     const staff=data.user?.app_metadata?.fireball_staff;
-    if(!data.access_token||staff?.employee_id!==id||!['user','manager','admin'].includes(staff.role)){
+    if(!data.access_token||staff?.employee_id!==id||(id==='fireballadmin'&&staff.role!=='admin')||!['user','manager','admin'].includes(staff.role)){
       err.textContent='직원 계정 설정을 관리자에게 확인해 주세요.';return;
     }
     window.FBSession.start({id,name:typeof staff.name==='string'?staff.name:id,role:staff.role,
