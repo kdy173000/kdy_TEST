@@ -3,7 +3,7 @@ const form=document.querySelector('form'), output=document.querySelector('output
 form.addEventListener('submit',async event=>{
  event.preventDefault();
  const id=form.employee.value.trim(), password=form.password.value;
- if(!/^\d{4,20}$/.test(id)){output.textContent='사번을 확인해 주세요.';return;}
+ if(!/^(?:\d{4,20}|fireballadmin)$/.test(id)){output.textContent='사번 또는 관리자 아이디를 확인해 주세요.';return;}
  const {url,key}=window.FB_AUTH_CONFIG;
  button.disabled=true;output.textContent='확인 중…';
  try{
@@ -17,7 +17,7 @@ form.addEventListener('submit',async event=>{
    return;
   }
   const data=await r.json(), staff=data.user?.app_metadata?.fireball_staff;
-  const valid=!!data.access_token&&staff?.employee_id===id&&['user','manager','admin'].includes(staff.role);
+  const valid=!!data.access_token&&staff?.employee_id===id&&(id!=='fireballadmin'||staff.role==='admin')&&['user','manager','admin'].includes(staff.role);
   if(data.access_token){
    try{await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+data.access_token},redirect:'error'});}catch{}
   }
