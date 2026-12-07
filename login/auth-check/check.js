@@ -18,10 +18,24 @@ form.addEventListener('submit',async event=>{
   }
   const data=await r.json(), staff=data.user?.app_metadata?.fireball_staff;
   const valid=!!data.access_token&&staff?.employee_id===id&&(id!=='fireballadmin'||staff.role==='admin')&&['user','manager','admin'].includes(staff.role);
+  let databaseStatus='';
+  if(valid && new URL(location.href).searchParams.get('database')==='1'){
+   try{
+    const probe=crypto.randomUUID();
+    const id=data.user.id;
+    const endpoint=url+'/rest/v1/fireball_connection_check';
+    const headers={apikey:key,Authorization:'Bearer '+data.access_token};
+    const write=await fetch(endpoint+'?on_conflict=user_id',{method:'POST',headers:{...headers,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:id,probe}),cache:'no-store',redirect:'error'});
+    if(!write.ok) throw new Error('write');
+    const read=await fetch(endpoint+'?select=probe&user_id=eq.'+encodeURIComponent(id),{headers,cache:'no-store',redirect:'error'});
+    if(!read.ok || (await read.json())[0]?.probe!==probe) throw new Error('read');
+    databaseStatus=' 수파베이스 데이터 저장 및 조회 확인 완료.';
+   }catch{databaseStatus=' 로그인은 성공했지만 데이터 저장·조회는 확인하지 못했습니다. 테스트용 SQL이 적용됐는지 확인해 주세요.';}
+  }
   if(data.access_token){
    try{await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+data.access_token},redirect:'error'});}catch{}
   }
-  output.textContent=valid?'사번 로그인 확인 완료. 운영 포털 로그인은 변경되지 않았습니다.':'인증은 됐지만 포털 사번 또는 권한 설정을 확인해야 합니다.';
+  output.textContent=valid?'사번 로그인 확인 완료. 운영 포털 로그인은 변경되지 않았습니다.'+databaseStatus:'인증은 됐지만 포털 사번 또는 권한 설정을 확인해야 합니다.';
  }catch{output.textContent='수파베이스에 연결하지 못했습니다.';}
  finally{form.password.value='';button.disabled=false;}
 });
